@@ -20,7 +20,7 @@
    pull-to-refresh start from it. The frame eases back when a drag does not go far enough. */
 .local-player--swipeable {
   transition: transform 200ms ease, opacity 200ms ease;
-  /* Dragged down, the video shrinks towards the mini player in the bottom right corner. */
+  /* Dragged down, the video shrinks towards its target (LocalTube's mini player, bottom right). */
   transform-origin: bottom right;
   /* The whole frame, controls included, takes the touch: the browser never starts a page scroll
      in the middle of a drag, which would cancel the gesture and make the video jump. */
@@ -167,7 +167,7 @@
   pointer-events: none !important;
 }
 
-/* While the video is dragged to the mini player, which has no controls, they fade out. */
+/* While the video is dragged down, the controls fade out. */
 .local-player--dragging .local-player__controls,
 .local-player--dragging .local-player__flash {
   opacity: 0;
@@ -238,7 +238,7 @@
   white-space: nowrap;
 }
 
-/* Sliders in the YouTube style: a thin bar, red up to the current value, and a thumb that
+/* Sliders in the YouTube style: a thin bar, the accent colour up to the current value, and a thumb that
    shows on hover. The progress bar shows its thumb only while the pointer is over the bar. */
 .local-player__range {
   -webkit-appearance: none;
@@ -363,13 +363,8 @@
   }
 }
 
-/* The bottom-right corner (channel, subscribe, likes) is only part of the phone layout. */
+/* The bottom-left corner (what the app puts there: LocalTube's channel and likes) is only part of the phone layout. */
 .local-player .local-player__corner {
-  display: none;
-}
-
-.local-player .local-player__channel,
-.local-player .local-player__subscribe {
   display: none;
 }
 
@@ -392,7 +387,7 @@
 
   .local-player__controls:not(.local-player__controls--hidden) button,
   .local-player__controls:not(.local-player__controls--hidden) input,
-  .local-player__controls:not(.local-player__controls--hidden) .local-player__reactions {
+  .local-player__controls:not(.local-player__controls--hidden) .local-player__corner > * {
     pointer-events: auto;
   }
 
@@ -431,20 +426,6 @@
     min-width: 0;
   }
 
-  .local-player .local-player__reactions {
-    display: inline-flex;
-    height: 34px;
-    background: none;
-  }
-
-  .local-player .local-player__reactions .reaction-pill__button {
-    padding: 0 8px;
-  }
-
-  .local-player .local-player__reactions .reaction-pill__divider {
-    display: none;
-  }
-
   /* The pause button is centred on the frame, on the level of the bottom row. */
   .local-player__row > .local-player__button:first-child {
     position: absolute;
@@ -467,15 +448,13 @@
   }
 }
 
-/* Landscape phones: the channel avatar and the subscribe button join the like and dislike buttons
-   in the bottom corner. The three share one height and one row, and the corner stays in the left
-   half of the frame so it never reaches the pause button in the middle. */
+/* Landscape phones: the corner stays in the left half of the frame, so it never reaches the pause
+   button in the middle. */
 @media (pointer: coarse) and (orientation: landscape) {
   .local-player__controls {
     padding: 0 20px 14px;
   }
 
-  /* Avatar, subscribe and like/dislike share one height (40px) and one gap, so none stands out. */
   .local-player .local-player__corner {
     gap: 10px;
     max-width: calc(50% - 36px);
@@ -483,45 +462,6 @@
 
   .local-player .local-player__corner > * {
     flex-shrink: 0;
-  }
-
-  .local-player .local-player__channel {
-    display: inline-flex;
-    height: 40px;
-    border-radius: 50%;
-  }
-
-  /* Flex with the text centred on both axes: as a flex box, the label would otherwise sit at the top. */
-  .local-player .local-player__subscribe {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 40px;
-    padding: 0 12px;
-    font-size: var(--fs-md);
-    font-weight: 600;
-    line-height: 1;
-    white-space: nowrap;
-  }
-
-  /* Subscribed: the quiet state is translucent too, not the grey surface. */
-  .local-player .local-player__subscribe {
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .local-player .local-player__subscribe.subscribe-button--on {
-    color: #fff;
-    background-color: rgba(0, 0, 0, 0.3);
-  }
-
-  /* A phone has no hover: after a tap the hover state sticks, and any tint there (the shared grey
-     or a white veil) reads as grey on the glass. So the hover paints nothing here. */
-  .local-player .local-player__reactions .reaction-pill__button:hover {
-    background-color: transparent;
-  }
-
-  .local-player .local-player__subscribe.subscribe-button--on:hover {
-    background-color: rgba(0, 0, 0, 0.3);
   }
 
   .local-player__end .local-player__button {
@@ -551,7 +491,7 @@
   }
 }
 
-/* The frame of the local player: a 16:9 box on the watch page; the Shorts page sets the 9:16 one. */
+/* The frame of the player: a 16:9 box; the `short` variant is 9:16. */
 .local-player-frame {
   position: relative;
   width: 100%;
@@ -571,33 +511,6 @@
   .local-player-frame {
     border-radius: 0;
   }
-}
-
-/* Over the picture: only the two icons, with no pill, divider or count; a soft shadow keeps
-   them readable. A pressed button takes the accent colour. */
-.local-player .local-player__reactions {
-  height: 40px;
-  background: none;
-  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.7));
-}
-
-.local-player .local-player__reactions .reaction-pill__button {
-  padding: 0 10px;
-  /* No grey flash on tap: mobile browsers paint a highlight over the tapped element. */
-  -webkit-tap-highlight-color: transparent;
-}
-
-.local-player .local-player__reactions .reaction-pill__button:not([aria-pressed='true']) {
-  color: #fff;
-}
-
-.local-player .local-player__reactions .reaction-pill__count,
-.local-player .local-player__reactions .reaction-pill__divider {
-  display: none;
-}
-
-.local-player .local-player__reactions .reaction-pill__button:hover {
-  background-color: transparent;
 }
 
 /* Subtitles: always white with a black edge, whatever the file says. The edge is a ring of shadows
