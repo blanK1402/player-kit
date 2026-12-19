@@ -1,16 +1,39 @@
 {
-  "name": "player-kit",
+  "name": "@blank1402/player-kit",
   "version": "0.1.0",
   "description": "The video player of LocalTube and Yoru: audio and subtitle tracks, the OpenSubtitles search, touch gestures.",
   "license": "MIT",
-  "type": "module",
-  "sideEffects": ["*.css"],
-  "exports": {
-    ".": "./src/index.ts"
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blanK1402/player-kit.git"
   },
-  "files": ["src"],
+  "keywords": [
+    "react",
+    "video",
+    "player",
+    "subtitles",
+    "opensubtitles"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./style.css": "./dist/player-kit.css"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
-    "check": "tsc -p tsconfig.json"
+    "build": "vite build && tsc -p tsconfig.build.json && node scripts/strip-css-imports.mjs",
+    "check": "tsc -p tsconfig.json",
+    "prepublishOnly": "pnpm check && pnpm build"
   },
   "peerDependencies": {
     "lucide-react": ">=1.0.0",
@@ -18,8 +41,10 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
+    "@vitejs/plugin-react": "^6.1.2",
     "lucide-react": "^1.65.0",
     "react": "^19.3.1",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "vite": "^8.3.4"
   }
 }
