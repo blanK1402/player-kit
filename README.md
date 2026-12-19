@@ -12,26 +12,23 @@ The video player of [LocalTube](https://github.com/blanK1402/localtube) and
 - A `short` variant for vertical videos: no bar, a tap plays or pauses, a double tap calls `onDoubleTap`.
 - Texts in Spanish and English.
 
-It ships its TypeScript source; the app's bundler (Vite) compiles it.
-
 ## Install
 
 ```sh
-pnpm add github:blanK1402/player-kit#v0.1.0
+pnpm add @blank1402/player-kit
 ```
 
-Peer dependencies: `react` 19 and `lucide-react`. With Vite, leave it out of the dependency
-pre-bundling so its CSS and source are handled as the app's own:
+Peer dependencies: `react` 19 and `lucide-react`. The package is an ES module with its types and one
+stylesheet, which the app imports once:
 
 ```ts
-// vite.config.ts
-optimizeDeps: { exclude: ['player-kit'] }
+import '@blank1402/player-kit/style.css'
 ```
 
 ## Use
 
 ```tsx
-import { Player, type PlayerSource, type SubtitleService } from 'player-kit'
+import { Player, type PlayerSource, type SubtitleService } from '@blank1402/player-kit'
 
 const source: PlayerSource = {
   id: `episode-${id}`,
@@ -73,11 +70,12 @@ The player is dark over the video. It takes these CSS variables from the app: `-
 and focus), `--text-muted`, `--danger`, and the font sizes `--fs-xs`, `--fs-sm`, `--fs-md`,
 `--fs-base`. Its classes start with `local-player` and `track-menu`, so an app can restyle a part.
 
-## Check
+## Build
 
 ```sh
 pnpm install
-pnpm check
+pnpm check   # types
+pnpm build   # dist/: index.js, the .d.ts files and player-kit.css
 ```
 
 ## Licence
