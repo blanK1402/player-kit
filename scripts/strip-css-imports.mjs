@@ -1,5 +1,5 @@
 // tsc keeps `import './X.css'` in the declaration files, but the CSS is one file in dist
-// (player-kit.css, imported by the app as `@blank1402/player-kit/style.css`): drop those lines.
+// (player-kit.css, imported by the app as `@roger1402/player-kit/style.css`): drop those lines.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
 
 const dist = new URL('../dist/', import.meta.url)

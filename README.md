@@ -15,20 +15,20 @@ The video player of [LocalTube](https://github.com/blanK1402/localtube) and
 ## Install
 
 ```sh
-pnpm add @blank1402/player-kit
+pnpm add @roger1402/player-kit
 ```
 
 Peer dependencies: `react` 19 and `lucide-react`. The package is an ES module with its types and one
 stylesheet, which the app imports once:
 
 ```ts
-import '@blank1402/player-kit/style.css'
+import '@roger1402/player-kit/style.css'
 ```
 
 ## Use
 
 ```tsx
-import { Player, type PlayerSource, type SubtitleService } from '@blank1402/player-kit'
+import { Player, type PlayerSource, type SubtitleService } from '@roger1402/player-kit'
 
 const source: PlayerSource = {
   id: `episode-${id}`,
