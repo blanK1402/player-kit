@@ -1,0 +1,17 @@
+name: player_kit
+description: "The video player of LocalTube and Yoru for their Android apps: the web player-kit's controls, gestures, track menu and subtitle search, on media_kit."
+publish_to: 'none'
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+  flutter: '>=3.50.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  media_kit: ^1.2.6
+  media_kit_video: ^2.0.1
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
