@@ -89,6 +89,11 @@ class _Flash {
 class _KitPlayerState extends State<KitPlayer> {
   late final mk.Player _player = mk.Player();
   late final VideoController _video = VideoController(_player);
+
+  /// The video view, to move its subtitles: media_kit reads their padding only once, when it is
+  /// built, so a later change goes through `setSubtitleViewPadding`.
+  final _videoKey = GlobalKey<VideoState>();
+  EdgeInsets? _subtitlePadding;
   final _subscriptions = <StreamSubscription<dynamic>>[];
   late Translate _t = translator(widget.language);
 
@@ -157,6 +162,8 @@ class _KitPlayerState extends State<KitPlayer> {
         if (_duration == Duration.zero) setState(() => _error = message);
         widget.onError?.call(message);
       }),
+      s.width.listen((_) => setState(() {})),
+      s.height.listen((_) => setState(() {})),
       s.tracks.listen((_) => setState(() {})),
       s.track.listen((_) => setState(() {})),
     ]);
@@ -409,6 +416,26 @@ class _KitPlayerState extends State<KitPlayer> {
 
   // ---- Layout -----------------------------------------------------------------------------------
 
+  /// Where the subtitles sit in a view of `size`: just above the picture's bottom edge (not the
+  /// view's, which in portrait is far below a wide video), and above the bar while it shows. A
+  /// change reaches media_kit after this frame.
+  EdgeInsets _subtitlePaddingFor(Size size, bool shown) {
+    final width = _player.state.width;
+    final height = _player.state.height;
+    var below = 0.0;
+    if (width != null && height != null && width > 0 && height > 0 && size.width.isFinite && size.height.isFinite) {
+      final pictureHeight = size.width * height / width;
+      if (pictureHeight < size.height) below = (size.height - pictureHeight) / 2;
+    }
+    final bottom = [below + 16, shown ? 96.0 : 20.0].reduce((a, b) => a > b ? a : b);
+    final padding = EdgeInsets.fromLTRB(24, 0, 24, bottom);
+    if (padding != _subtitlePadding) {
+      _subtitlePadding = padding;
+      WidgetsBinding.instance.addPostFrameCallback((_) => _videoKey.currentState?.setSubtitleViewPadding(padding));
+    }
+    return padding;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = widget.theme;
@@ -424,24 +451,37 @@ class _KitPlayerState extends State<KitPlayer> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            ColorFiltered(
-              colorFilter: ColorFilter.matrix([b, 0, 0, 0, 0, 0, b, 0, 0, 0, 0, 0, b, 0, 0, 0, 0, 0, 1, 0]),
-              child: Video(
-                controller: _video,
-                controls: NoVideoControls,
-                fill: Colors.black,
-                subtitleViewConfiguration: SubtitleViewConfiguration(
-                  style: TextStyle(
-                    fontFamily: theme.fontFamily,
-                    fontSize: landscape ? 30 : 20,
-                    height: 1.35,
-                    color: Colors.white,
-                    fontWeight: FontWeight.w500,
-                    shadows: const [Shadow(blurRadius: 4, color: Colors.black), Shadow(blurRadius: 1, color: Colors.black)],
+            LayoutBuilder(
+              builder: (context, box) {
+                final padding = _subtitlePaddingFor(box.biggest, shown);
+                return ColorFiltered(
+                  colorFilter: ColorFilter.matrix([b, 0, 0, 0, 0, 0, b, 0, 0, 0, 0, 0, b, 0, 0, 0, 0, 0, 1, 0]),
+                  child: Video(
+                    key: _videoKey,
+                    controller: _video,
+                    controls: NoVideoControls,
+                    fill: Colors.black,
+                    subtitleViewConfiguration: SubtitleViewConfiguration(
+                      style: TextStyle(
+                        fontFamily: theme.fontFamily,
+                        fontSize: landscape ? 24 : 18,
+                        height: 1.3,
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                        shadows: const [
+                          Shadow(blurRadius: 3, color: Colors.black),
+                          Shadow(offset: Offset(1, 1), blurRadius: 1, color: Colors.black),
+                          Shadow(offset: Offset(-1, -1), blurRadius: 1, color: Colors.black),
+                        ],
+                      ),
+                      // media_kit shrinks the text by the view's size against 1920×1080 (×0.37 on a
+                      // phone); the sizes above are the ones shown.
+                      textScaler: TextScaler.noScaling,
+                      padding: padding,
+                    ),
                   ),
-                  padding: EdgeInsets.fromLTRB(24, 0, 24, shown ? 96 : 28),
-                ),
-              ),
+                );
+              },
             ),
             // Every gesture of the video, under the bar: only the bar's buttons take their taps.
             GestureDetector(
